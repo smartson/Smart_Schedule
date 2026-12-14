@@ -36,6 +36,17 @@ const web = resolve('dist/web');
 if (existsSync(web)) {
   app.use(express.static(web));
   app.get(/^\/(?!api).*/, (_req, res) => res.sendFile(resolve(web, 'index.html')));
+} else {
+  // Dev mode: the web app is served by Vite on port 5173, not here.
+  app.get(/^\/(?!api).*/, (_req, res) => {
+    res.type('html').send(`<!doctype html><meta charset="utf-8"><title>Smart Schedule API</title>
+<body style="font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 16px;color:#14213D">
+<h1 style="color:#023056">This is the API server</h1>
+<p>The web app is not built, so this port serves the API only.</p>
+<ul><li>If you ran <code>npm run dev</code>, open <a href="http://localhost:5173">http://localhost:5173</a>.</li>
+<li>To serve everything from this port, stop the server and run <code>npm start</code>, which builds the web app first.</li></ul>
+<p><a href="/api/health">API health check</a></p></body>`);
+  });
 }
 
 // Timers: holds, offers, backfill waves, daily jobs (NFR-07).
