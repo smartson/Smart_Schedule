@@ -55,9 +55,15 @@ function StaffApp({ hash }: { hash: string }) {
   const toast = (msg: string, err = false) => { setToast({ msg, err }); setTimeout(() => setToast(null), err ? 7000 : 3500); };
   const refresh = () => setRefreshKey(k => k + 1);
 
+  // The API may still be starting (the first start seeds demo data), so retry until it answers.
+  const [apiDown, setApiDown] = useState(false);
   useEffect(() => {
-    api('/users').then(setUsers);
-    api('/sites').then(setSites);
+    let stop = false, timer: any;
+    const load = () => Promise.all([api('/users'), api('/sites')])
+      .then(([u, s]) => { if (!stop) { setUsers(u); setSites(s); setApiDown(false); } })
+      .catch(() => { if (!stop) { setApiDown(true); timer = setTimeout(load, 2000); } });
+    load();
+    return () => { stop = true; clearTimeout(timer); };
   }, []);
   useEffect(() => {
     if (!userId()) return;
@@ -123,7 +129,8 @@ function StaffApp({ hash }: { hash: string }) {
         </nav>
       )}
       <main id="main-content" tabIndex={-1}>
-        {!me && <Welcome users={users} pick={pick} />}
+        {apiDown && <div className="card" role="status">Waiting for the API server on port 3000. On the first start it seeds the demo data, which takes about 20 seconds. If this message stays, check the terminal where you ran <code>npm run dev</code> for errors.</div>}
+        {!me && !apiDown && <Welcome users={users} pick={pick} />}
         {me && tab === 'waitlist' && <WaitList />}
         {me && tab === 'bookings' && <Bookings />}
         {me && tab === 'calendar' && <CalendarPage />}
