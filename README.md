@@ -30,8 +30,8 @@ Open http://localhost:5173 and pick a demo user. If you don't have Node 22, inst
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | API with reload on port 3000 and the web app on port 5173 |
-| `npm start` | Builds the web app and serves everything from port 3000 |
+| `npm run dev` | API with reload on port 3000 and the web app on port 5173. Open http://localhost:5173 (port 3000 is the API only in this mode) |
+| `npm start` | Builds the web app and serves everything on http://localhost:3000 |
 | `npm test` | Runs the engine, workflow and API tests (Vitest) |
 | `npm run seed` | Seeds the demo database if it is empty (the server also does this on first start) |
 | `npm run reset` | Deletes the local database so the next start seeds fresh data |
